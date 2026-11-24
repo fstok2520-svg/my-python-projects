@@ -1,0 +1,57 @@
+import time
+from datetime import datetime
+
+
+# 1. وحدة استقبال الوقت والتحقق من صحته
+def get_alarm_time() -> tuple[int, int]:
+    print("⏰ Welcome to the Python Alarm Clock")
+    print("Please set your alarm time (24-hour format).")
+
+    while True:
+        try:
+            alarm_hour = input("Enter alarm hour (00-23): ").strip()
+            alarm_minute = input("Enter alarm minute (00-59): ").strip()
+
+            if not (alarm_hour.isdigit() and alarm_minute.isdigit()):
+                print("❌ Error: Please enter valid numbers for hours and minutes.")
+                continue
+
+            alarm_hour = int(alarm_hour)
+            alarm_minute = int(alarm_minute)
+
+            if 0 <= alarm_hour <= 23 and 0 <= alarm_minute <= 59:
+                print(f"✅ Alarm successfully set for {alarm_hour:02d}:{alarm_minute:02d}!")
+                return alarm_hour, alarm_minute
+            else:
+                print("⚠️ Invalid time range! Hours must be 0-23 and minutes 0-59.")
+        except ValueError:
+            print("❌ Invalid input. Please try again.")
+
+
+# 2. وحدة مراقبة الوقت والانتظار
+def wait_for_alarm(alarm_hour: int, alarm_minute: int) -> None:
+    print("⏳ Alarm is running... Waiting for the time to come.")
+    while True:
+        current_time = datetime.now()
+        if current_time.hour == alarm_hour and current_time.minute == alarm_minute:
+            break
+        # فحص كل 10 ثوانٍ لتوفير المعالج مع ضمان دقة الرنين في بداية الدقيقة
+        time.sleep(10)
+
+
+# 3. وحدة إطلاق التنبيه
+def trigger_alarm() -> None:
+    print("\n" + "=" * 40)
+    print("🚨 WAKE UP! WAKE UP! ALARM TIME! 🚨")
+    print("=" * 40)
+
+
+# 4. المنسق الرئيسي للبرنامج
+def main() -> None:
+    alarm_hour, alarm_minute = get_alarm_time()
+    wait_for_alarm(alarm_hour, alarm_minute)
+    trigger_alarm()
+
+
+if __name__ == "__main__":
+    main()
