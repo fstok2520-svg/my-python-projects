@@ -1,0 +1,157 @@
+import random
+import time
+import turtle
+
+CELL_SIZE = 20
+HALF_WIDTH = 300
+HALF_HEIGHT = 300
+
+
+def init_game():
+    screen = turtle.Screen()
+    screen.title("Snake Game")
+    screen.bgcolor("black")
+    screen.setup(width=HALF_WIDTH * 2, height=HALF_HEIGHT * 2)
+    screen.tracer(0)
+
+    snake_drawer = turtle.Turtle()
+    snake_drawer.speed(0)
+    snake_drawer.shape("square")
+    snake_drawer.penup()
+
+    food_drawer = turtle.Turtle()
+    food_drawer.speed(0)
+    food_drawer.shape("circle")
+    food_drawer.color("red")
+    food_drawer.penup()
+
+    score_drawer = turtle.Turtle()
+    score_drawer.speed(0)
+    score_drawer.color("white")
+    score_drawer.penup()
+    score_drawer.hideturtle()
+    score_drawer.goto(0, HALF_HEIGHT - 40)
+
+    state = {
+        "snake": [(0, 0), (-CELL_SIZE, 0), (-CELL_SIZE * 2, 0)],
+        "direction": "RIGHT",
+        "food": (CELL_SIZE * 5, 0),
+        "score": 0,
+        "game_over": False,
+    }
+    return state, screen, snake_drawer, food_drawer, score_drawer
+
+
+def handle_input(state, screen):
+    opposites = {
+        "UP": "DOWN",
+        "DOWN": "UP",
+        "LEFT": "RIGHT",
+        "RIGHT": "LEFT",
+    }
+
+    def set_direction(new_dir):
+        if new_dir != opposites[state["direction"]]:
+            state["direction"] = new_dir
+
+    screen.listen()
+    screen.onkey(lambda: set_direction("UP"), "Up")
+    screen.onkey(lambda: set_direction("DOWN"), "Down")
+    screen.onkey(lambda: set_direction("LEFT"), "Left")
+    screen.onkey(lambda: set_direction("RIGHT"), "Right")
+
+
+def random_food_position(snake):
+    max_x = (HALF_WIDTH // CELL_SIZE) - 2
+    max_y = (HALF_HEIGHT // CELL_SIZE) - 2
+    while True:
+        x = random.randint(-max_x, max_x) * CELL_SIZE
+        y = random.randint(-max_y, max_y) * CELL_SIZE
+        if (x, y) not in snake:
+            return (x, y)
+
+
+def update_snake(state):
+    head_x, head_y = state["snake"][0]
+    direction = state["direction"]
+
+    if direction == "UP":
+        new_head = (head_x, head_y + CELL_SIZE)
+    elif direction == "DOWN":
+        new_head = (head_x, head_y - CELL_SIZE)
+    elif direction == "LEFT":
+        new_head = (head_x - CELL_SIZE, head_y)
+    else:
+        new_head = (head_x + CELL_SIZE, head_y)
+
+    state["snake"].insert(0, new_head)
+
+    if new_head == state["food"]:
+        state["score"] += 10
+        state["food"] = random_food_position(state["snake"])
+    else:
+        state["snake"].pop()
+
+
+def check_collision(state):
+    head_x, head_y = state["snake"][0]
+    body = state["snake"][1:]
+
+    hit_wall = (
+        head_x >= HALF_WIDTH
+        or head_x < -HALF_WIDTH
+        or head_y >= HALF_HEIGHT
+        or head_y < -HALF_HEIGHT
+    )
+    hit_self = (head_x, head_y) in body
+
+    if hit_wall or hit_self:
+        state["game_over"] = True
+
+
+def render_game(state, screen, snake_drawer, food_drawer, score_drawer):
+    snake_drawer.clearstamps()
+    for index, (x, y) in enumerate(state["snake"]):
+        snake_drawer.color("lime" if index == 0 else "green")
+        snake_drawer.goto(x, y)
+        snake_drawer.stamp()
+
+    food_drawer.goto(state["food"])
+
+    score_drawer.clear()
+    score_drawer.goto(0, HALF_HEIGHT - 40)
+    score_drawer.color("white")
+    score_drawer.write(
+        f"Score: {state['score']}",
+        align="center",
+        font=("Arial", 18, "bold"),
+    )
+
+    if state["game_over"]:
+        score_drawer.goto(0, 0)
+        score_drawer.color("red")
+        score_drawer.write(
+            f"GAME OVER! Final Score: {state['score']}",
+            align="center",
+            font=("Arial", 22, "bold"),
+        )
+
+    screen.update()
+
+
+def main():
+    state, screen, snake_drawer, food_drawer, score_drawer = init_game()
+    handle_input(state, screen)
+    render_game(state, screen, snake_drawer, food_drawer, score_drawer)
+
+    while not state["game_over"]:
+        update_snake(state)
+        check_collision(state)
+        render_game(state, screen, snake_drawer, food_drawer, score_drawer)
+        time.sleep(0.12)
+
+    screen.mainloop()
+
+
+if __name__ == "__main__":
+    main()
