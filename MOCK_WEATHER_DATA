@@ -1,0 +1,37 @@
+# الوحدة الأولى: بيانات الطقس والرسائل
+
+MOCK_WEATHER_DATA = {
+    "damascus": {"temp": 22, "humidity": 60, "condition": "مشمس جزئياً"},  # تم توحيد اسم المفتاح condition
+    "aleppo": {"temp": 19, "humidity": 55, "condition": "غائم جزئياً"},
+    "cairo": {"temp": 27, "humidity": 30, "condition": "مشمس"},  # تم تصحيح إملاء مفتاح condition
+}
+
+CITY_NOT_FOUND_MESSAGE = "عذراً، بيانات هذه المدينة غير موجودة"  # تم تحسين الصياغة الإملائية للرسالة
+
+
+# جلب ومعالجة بيانات الطقس الوحدة الثانية
+def get_weather(city_name: str) -> str:
+    # تنظيف اسم المدينة من المسافات الزائدة وتحويله لأحرف صغيرة لتوحيد المطابقة
+    normalized_city = city_name.strip().lower()
+
+    # التحقق من وجود المدينة داخل قاموس البيانات
+    if normalized_city in MOCK_WEATHER_DATA:
+        weather_info = MOCK_WEATHER_DATA[normalized_city]
+        temp = weather_info["temp"]
+        humidity = weather_info["humidity"]
+        condition = weather_info["condition"]
+
+        # إرجاع ملخص واضح لحالة الطقس
+        return (
+            f"الطقس في {normalized_city.title()}: {condition}، "
+            f"درجة الحرارة {temp}°C، والرطوبة {humidity}%."
+        )
+
+    # إرجاع رسالة الخطأ المحددة في حال عدم وجود المدينة
+    return CITY_NOT_FOUND_MESSAGE
+
+
+# نقطة تشغيل تجريبية للتأكد من عمل الكود مباشرة
+if __name__ == "__main__":
+    sample_city = input("أدخل اسم المدينة (damascus / aleppo / cairo): ")
+    print(get_weather(sample_city))
