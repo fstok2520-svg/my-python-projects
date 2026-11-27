@@ -1,0 +1,36 @@
+questions = [
+    {
+        "question": "ما هي البنية التي تخزن البيانات على شكل مفتاح وقيمة في بايثون؟",
+        "options": ["أ) القوائم (List)", "ب) القواميس (Dictionary)", "ج) المجموعات (Set)"],
+        "answer": "ب",
+    },
+    {
+        "question": "أي كلمة مفتاحية نستخدمها لفحص شرط معين؟",
+        "options": ["أ) for", "ب) def", "ج) if"],
+        "answer": "ج",
+    },
+    {
+        "question": "ما وظيفة الدالة input() في بايثون؟",
+        "options": ["أ) طباعة نص على الشاشة", "ب) قراءة إدخال من المستخدم", "ج) إغلاق البرنامج"],
+        "answer": "ب",
+    },
+]
+
+score = 0
+
+print("--- أهلاً بك في تحدي الأسئلة السريعة ---")
+
+for item in questions:
+    print("\n" + item["question"])
+    for option in item["options"]:
+        print(option)
+
+    user_answer = input("اختر الحرف الصحيح (أ / ب / ج): ").strip()
+
+    if user_answer == item["answer"]:
+        print("إجابة صحيحة! أحسنت.")
+        score += 1
+    else:
+        print(f"إجابة خاطئة. الحل الصحيح هو: {item['answer']}")
+
+print(f"\nانتهت المسابقة! نتيجتك: {score} من {len(questions)}")
