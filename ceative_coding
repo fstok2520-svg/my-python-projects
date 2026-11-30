@@ -1,0 +1,12 @@
+import turtle 
+turtle.bgcolor("black") 
+turtle.speed(0)
+colors = ["silver" , "blue" , "magenta" , "yellow"]
+for i in range(450):
+    turtle.color(colors[i % 4])
+    turtle.circle(i, 30)
+    turtle.left(10)
+    turtle.circle(i, 30)
+    turtle.left(60)
+turtle.hideturtle()
+turtle.done()
